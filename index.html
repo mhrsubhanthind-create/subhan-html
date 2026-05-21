@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Subhan Mail Easy</title>
+
+<style>
+body{
+margin:0;
+font-family:Arial;
+background:#0f172a;
+color:white;
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+}
+
+.card{
+width:90%;
+max-width:600px;
+background:#111827;
+padding:20px;
+border-radius:15px;
+text-align:center;
+}
+
+input{
+width:100%;
+padding:12px;
+font-size:18px;
+text-align:center;
+margin:10px 0;
+border-radius:10px;
+border:none;
+}
+
+button{
+padding:10px 15px;
+margin:5px;
+border:none;
+border-radius:8px;
+cursor:pointer;
+font-weight:bold;
+}
+
+.copy{background:#22c55e;}
+.new{background:#06b6d4;}
+.inbox{background:#a855f7;}
+
+#box{
+margin-top:15px;
+background:#1f2937;
+padding:10px;
+border-radius:10px;
+min-height:100px;
+text-align:left;
+overflow:auto;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+<h2>Subhan Mail Easy</h2>
+
+<input id="email" readonly>
+
+<div>
+<button class="new" onclick="generate()">New Email</button>
+<button class="copy" onclick="copy()">Copy Email</button>
+<button class="inbox" onclick="inbox()">Check Inbox</button>
+</div>
+
+<div id="box">Inbox empty...</div>
+
+</div>
+
+<script>
+
+let login="";
+let domain="1secmail.com";
+
+function generate(){
+login="subhan"+Math.random().toString(36).substring(2,8);
+document.getElementById("email").value=login+"@"+domain;
+document.getElementById("box").innerHTML="New email created...";
+}
+
+function copy(){
+navigator.clipboard.writeText(document.getElementById("email").value);
+alert("Copied");
+}
+
+async function inbox(){
+
+let url=`https://www.1secmail.com/api/v1/?action=getMessages&login=${login}&domain=${domain}`;
+
+let res=await fetch(url);
+let data=await res.json();
+
+let box=document.getElementById("box");
+
+if(data.length==0){
+box.innerHTML="No emails yet...";
+return;
+}
+
+box.innerHTML="";
+
+for(let m of data){
+
+let msg=await fetch(`https://www.1secmail.com/api/v1/?action=readMessage&login=${login}&domain=${domain}&id=${m.id}`);
+let d=await msg.json();
+
+box.innerHTML+=`
+<p>
+<b>From:</b> ${m.from}<br>
+<b>Subject:</b> ${m.subject}<br>
+<b>Message:</b><br>${d.body || "No content"}
+</p><hr>
+`;
+}
+}
+
+generate();
+
+</script>
+
+</body>
+</html>
